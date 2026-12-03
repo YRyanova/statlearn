@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StatLearn W01 | Probability region explorer</title>
+<style>
+:root{color-scheme:light;--ink:#172d3a;--muted:#526574;--line:#cbd5db;--green:#087f72;--red:#a94731}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:20px;line-height:1.2;margin:0}p{margin:8px 0}.eyebrow{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:700}svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}svg text{font:12px system-ui,sans-serif;fill:var(--ink)}.legend{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}.swatch{display:inline-block;width:12px;height:12px;border:1px solid;vertical-align:-2px;margin-right:5px}.support{background:#e2e8ef;border-color:#788b9d}.event{background:#8ad3c5;border-color:var(--green)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}label{display:flex;justify-content:space-between;font-weight:650}output{font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--green);margin:7px 0}button{background:white;border:1px solid #9cadb8;border-radius:6px;padding:7px 12px;color:var(--ink);font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #168aaf;outline-offset:3px}.note{font-size:13px;color:var(--muted)}#solution{background:#eff7f5;border:1px solid #b6d6d0;border-radius:8px;padding:10px;margin-top:10px} [hidden]{display:none!important}@media(max-width:350px){.controls{grid-template-columns:1fr;gap:4px}main{padding:9px}h1{font-size:17px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">STATLEARN / W01</div><h1>Probability region explorer</h1></div><button id="reset" type="button">Reset</button></header>
+<p>Joint density: <strong>f(x,y) = 2</strong> for 0 &lt; x &lt; y &lt; 1, and zero otherwise.</p>
+<p>Event: <strong>A = {X ≤ a, Y ≤ b}</strong></p>
+<svg viewBox="0 0 360 295" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Joint support and event region</title><desc id="graph-desc"></desc>
+<g id="grid"></g><polygon points="50,255 50,25 280,25" fill="#e2e8ef" stroke="#788b9d" stroke-width="1.5"/><polygon id="shade" fill="#8ad3c5" stroke="#087f72" stroke-width="1.5"/>
+<path d="M50 25 L280 25 L280 255" fill="none" stroke="#a0adb8" stroke-dasharray="3 4"/><path id="cutA" stroke="#a94731" stroke-width="1.5" stroke-dasharray="5 4"/><path id="cutB" stroke="#a94731" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M50 14 V255 H296" fill="none" stroke="#172d3a" stroke-width="1.5"/><path d="M46 20 L50 14 L54 20 M290 251 L296 255 L290 259" fill="none" stroke="#172d3a"/>
+<text x="306" y="260">x</text><text x="39" y="13">y</text><text x="170" y="149" transform="rotate(-45 170 149)">y = x</text><text id="labelA" y="15" text-anchor="middle" style="fill:#a94731;font-weight:600">a</text><text id="labelB" x="289" style="fill:#a94731;font-weight:600">b</text>
+</svg>
+<div class="legend"><span><i class="swatch support"></i>Support</span><span><i class="swatch event"></i>Event within support</span></div>
+<div class="controls"><div><label for="a">Boundary a <output id="aOut" for="a"></output></label><input id="a" type="range" min="0" max="1" step="0.01"></div><div><label for="b">Boundary b <output id="bOut" for="b"></output></label><input id="b" type="range" min="0" max="1" step="0.01"></div></div>
+<p class="note" id="instruction">Move the sliders to explore. Reset restores the initial boundaries.</p>
+<section id="solution" hidden aria-live="polite"></section>
+<noscript>This widget requires JavaScript to run.</noscript>
+</main><script>
+'use strict';
+const params=new URLSearchParams(location.search), $=id=>document.getElementById(id);
+function numberParam(key,fallback){const s=params.get(key);if(s===null||s.trim()==='')return fallback;const n=Number(s);return Number.isFinite(n)?Math.round(Math.max(0,Math.min(1,n))*100)/100:fallback;}
+const initial={a:numberParam('a',.4),b:numberParam('b',.8)};
+const mode=params.get('mode')==='tutorial'?'tutorial':'student';
+function eventGeometry(a,b){const m=Math.min(a,b);return {vertices:[[0,0],[0,b],[m,b],[m,m]],m,probability:2*b*m-m*m};}
+const X=x=>50+230*x,Y=y=>255-230*y;
+const fmt=n=>n.toFixed(2), ns='http://www.w3.org/2000/svg';
+function svg(tag,attrs,txt){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt!==undefined)el.textContent=txt;return el;}
+for(let i=0;i<=5;i++){const t=i/5;$('grid').append(svg('path',{d:`M${X(t)} 25 V255 M50 ${Y(t)} H280`,stroke:'#e8edf0',fill:'none'}),svg('text',{x:X(t),y:274,'text-anchor':'middle'},t.toFixed(1)),svg('text',{x:40,y:Y(t)+4,'text-anchor':'end'},t.toFixed(1)));}
+function render(){const a=Number($('a').value),b=Number($('b').value),g=eventGeometry(a,b);$('aOut').value=fmt(a);$('bOut').value=fmt(b);$('shade').setAttribute('points',g.vertices.map(([x,y])=>`${X(x)},${Y(y)}`).join(' '));$('shade').style.visibility=g.m===0?'hidden':'visible';$('cutA').setAttribute('d',`M${X(a)} 25 V255`);$('cutB').setAttribute('d',`M50 ${Y(b)} H280`);$('labelA').setAttribute('x',X(a));$('labelB').setAttribute('y',Y(b)+4);$('graph-desc').textContent=`Triangular support above y equals x; event shaded to the left of x equals ${fmt(a)} and below y equals ${fmt(b)}.`;if(mode==='tutorial'){$('solution').hidden=false;$('solution').textContent=g.m===0?'The event has probability zero.':`Integration limits: 0 < x < ${fmt(g.m)}, x < y < ${fmt(b)}. P(A) = 2bm − m² = ${g.probability.toFixed(4)}, where m = min(a,b).`;}}
+function reset(){$('a').value=initial.a;$('b').value=initial.b;render();}
+$('a').addEventListener('input',render);$('b').addEventListener('input',render);$('reset').addEventListener('click',reset);reset();
+</script></body></html>
